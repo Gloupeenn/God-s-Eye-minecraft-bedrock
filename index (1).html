@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Argos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05090d;--pn:#0a1219;--ln:#16384a;--ac:#4fd8ff;--am:#ffb020;--rd:#ff4560;--fg:#cfe9f3;--dim:#6f93a5}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px "Share Tech Mono",Consolas,"SF Mono",monospace;display:flex;flex-direction:column;height:100vh;height:100dvh}
+header{display:flex;align-items:center;gap:14px;padding:8px 14px;background:linear-gradient(90deg,#082231,var(--pn) 60%);border-bottom:1px solid var(--ac);box-shadow:0 0 18px #4fd8ff30;position:relative;z-index:2}
+.eye{width:40px;height:40px;flex:none;filter:drop-shadow(0 0 6px #4fd8ff88)}.ring{transform-origin:24px 24px;animation:sp 16s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+h1{margin:0;font:600 23px/1 Rajdhani,Bahnschrift,"Segoe UI",sans-serif;letter-spacing:.34em;color:#fff;text-shadow:0 0 14px #4fd8ffaa}
+.sub{color:var(--dim);font-size:11px;letter-spacing:.1em;margin-top:4px}.sp{flex:1}
+.hud{display:flex;gap:16px;align-items:center;color:var(--dim);font-size:12px}.hud b{color:var(--ac);font-weight:400}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3dff9a;box-shadow:0 0 8px #3dff9a;margin-right:6px;animation:bl 1.6s infinite}
+@keyframes bl{50%{opacity:.25}}
+.row{background:var(--pn);border-bottom:1px solid var(--ln);padding:6px 12px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+button,select,input,textarea{font:inherit;color:var(--fg);background:#07121a;border:1px solid var(--ln);border-radius:2px;padding:4px 9px;outline:0}
+button{cursor:pointer;transition:.12s}button:hover,select:hover{border-color:var(--ac);color:#fff;box-shadow:0 0 10px #4fd8ff44}
+:focus-visible{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+#ok{background:var(--ac);color:#02131b;border-color:var(--ac)}#clr:hover{border-color:var(--rd);box-shadow:0 0 10px #ff456055}
+input[type=file]::file-selector-button{background:#0d2a3a;color:var(--fg);border:1px solid var(--ln);margin-right:8px;padding:3px 8px;cursor:pointer}
+input[type=checkbox]{accent-color:#4fd8ff}input[type=number]{width:75px}input[type=color]{padding:0;width:28px;height:26px}
+#add{display:none}#add textarea{flex:1 1 320px;height:90px;font:12px "Share Tech Mono",Consolas,monospace}
+#pl:empty{display:none}.pl{display:flex;gap:4px;align-items:center;border:1px solid var(--ln);border-left:3px solid var(--ac);background:#07121a;padding:2px 6px}.pl input[type=text]{width:110px}.pl small{color:var(--dim)}
+#info{display:flex;justify-content:space-between;gap:8px;padding:5px 12px;font-size:12px;background:#04080c;border-bottom:1px solid var(--ln)}
+#msg{color:var(--dim)}#msg::before{content:"> ";color:var(--ac)}#xy{color:var(--am);white-space:nowrap}
+#wrap{flex:1 1 0;min-height:0;position:relative;overflow:hidden;background:linear-gradient(#0f2a3a44 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,#0f2a3a44 1px,transparent 1px) 0 0/40px 40px,#04080c}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#fx{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,#000b 100%),repeating-linear-gradient(transparent 0 2px,#0003 3px)}
+#fx::after{content:"";position:absolute;inset:8px;--c:linear-gradient(var(--ac),var(--ac));background:var(--c) 0 0/20px 2px,var(--c) 0 0/2px 20px,var(--c) 100% 0/20px 2px,var(--c) 100% 0/2px 20px,var(--c) 0 100%/20px 2px,var(--c) 0 100%/2px 20px,var(--c) 100% 100%/20px 2px,var(--c) 100% 100%/2px 20px;background-repeat:no-repeat;opacity:.75}
+#nosig{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--dim);pointer-events:none}#nosig b{display:block;color:var(--am);font:600 24px Rajdhani,Bahnschrift,sans-serif;letter-spacing:.3em;animation:bl 2s infinite}
+#tip{position:absolute;pointer-events:none;background:#04101add;border:1px solid var(--ac);box-shadow:0 0 14px #4fd8ff44;color:var(--fg);padding:6px 10px;font-size:12px;display:none;white-space:pre;z-index:3}
+@media(max-width:700px){.hud{display:none}h1{font-size:18px}}
+</style></head><body>
+<header>
+  <svg class="eye" viewBox="0 0 48 48"><g class="ring" fill="none" stroke="#4fd8ff" stroke-width="1.4"><circle cx="24" cy="24" r="21.5" stroke-dasharray="4 5"/><circle cx="24" cy="24" r="17" opacity=".45"/></g><path d="M5 24Q24 9 43 24Q24 39 5 24Z" fill="none" stroke="#4fd8ff" stroke-width="2"/><circle cx="24" cy="24" r="6" fill="#4fd8ff"/><circle cx="24" cy="24" r="2.4" fill="#05090d"/></svg>
+  <div><h1>ARGOS</h1><div class="sub">Sistema de rastreo de sujetos · acceso restringido</div></div>
+  <span class="sp"></span>
+  <div class="hud"><span><i class="dot"></i>EN LÍNEA</span><span>Sujetos <b id="s1">0</b></span><span>Puntos <b id="s2">0</b></span><b id="clk"></b></div>
+</header>
+<div class="row">
+  <input type="file" id="img" accept="image/*" title="Imagen de la dimensión elegida">
+  <select id="dim"><option>Overworld</option><option>Nether</option><option>End</option></select>
+  <label>Bloques por píxel <input id="mpp" type="number" step="any" min="0.0001" value="16"></label>
+  <button id="cal">Calibrar escala</button><button id="ctr">Centrar</button>
+  <button id="tog">Agregar historial</button><button id="sv">Guardar sesión</button><button id="lb">Cargar sesión</button><button id="png">Exportar PNG</button><button id="clr">Limpiar</button>
+  <input type="file" id="ld" accept=".json" hidden>
+</div>
+<div class="row" id="add">
+  <input id="nm" placeholder="Nombre (si pegás todos los jugadores, se ignora)">
+  <label>Registro del servidor <input type="file" id="lg" accept=".log,.txt,text/plain"></label>
+  <textarea id="tx" placeholder="Pegá acá el historial de un jugador o el de todos (hist:exportar)"></textarea>
+  <button id="ok">Dibujar</button>
+</div>
+<div class="row" id="pl"></div>
+<div class="row">
+  Día <select id="fd"><option value="">Todos</option></select>
+  Desde <input type="time" step="1" id="ft1"> hasta <input type="time" step="1" id="ft2">
+  <button id="rf">Quitar filtros</button>
+</div>
+<div id="info"><span id="msg">1) Elegí la dimensión y cargá su imagen (el centro es el 0,0). 2) Poné la escala o usá Calibrar escala. 3) Agregá historiales. Todo se guarda solo en este navegador.</span><span id="xy"></span></div>
+<div id="wrap"><canvas id="cv"></canvas><div id="tip"></div><div id="nosig"><b>SIN SEÑAL</b>Cargá el mapa de esta dimensión</div><div id="fx"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const cv=$("cv"),wrap=$("wrap"),ctx=cv.getContext("2d"),tip=$("tip");
+const COLORS=["#e6194b","#3cb44b","#4363d8","#f58231","#911eb4","#008080","#9a6324","#f032e6"];
+const D={Overworld:{img:null,blob:null,mpp:16,view:null},Nether:{img:null,blob:null,mpp:16,view:null},End:{img:null,blob:null,mpp:16,view:null}};
+let players=[],marks=[],mode="",hits=[],needFit=false,editing=-1,drag=null,moved=false;
+let db=null,tm_=0;
+const idb=()=>db||(db=new Promise((res,rej)=>{const r=indexedDB.open("mapa_historial",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+async function put(v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction("s","readwrite");t.objectStore("s").put(v,"estado");t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function get(){const d=await idb();return new Promise((res,rej)=>{const q=d.transaction("s").objectStore("s").get("estado");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+const snap=()=>({mpp:Object.fromEntries(Object.entries(D).map(([k,v])=>[k,v.mpp])),blobs:Object.fromEntries(Object.entries(D).map(([k,v])=>[k,v.blob])),players:players.map(p=>({name:p.name,color:p.color,raw:p.raw,vis:p.vis})),marks});
+function save(){clearTimeout(tm_);tm_=setTimeout(()=>put(snap()).catch(()=>{}),400)}
+async function restore(s){
+  if(!s)return;
+  for(const k in s.mpp||{})if(D[k])D[k].mpp=s.mpp[k];
+  players=(s.players||[]).map(p=>({...p,pts:parse(p.raw)}));marks=s.marks||[];
+  for(const k in s.blobs||{}){const b=s.blobs[k];if(b&&D[k]){D[k].blob=b;try{D[k].img=await createImageBitmap(b)}catch(e){}}}
+  $("mpp").value=S().mpp;all();fitImage();msg("Se recuperó lo que habías guardado en este navegador.");
+}
+const S=()=>D[$("dim").value],msg=t=>$("msg").textContent=t;
+const iw=()=>{const i=S().img;return i?(i.naturalWidth||i.width):0},ih=()=>{const i=S().img;return i?(i.naturalHeight||i.height):0};
+// el centro de la imagen es el 0,0 (X a la derecha, Z hacia abajo)
+const toImg=(x,z)=>[iw()/2+x/S().mpp,ih()/2+z/S().mpp];
+const toScr=(px,py)=>{const v=S().view;return[px*v.s+v.ox,py*v.s+v.oy]};
+const toPix=(sx,sy)=>{const v=S().view;return[(sx-v.ox)/v.s,(sy-v.oy)/v.s]};
+const toWorld=(sx,sy)=>{const[px,py]=toPix(sx,sy);return[(px-iw()/2)*S().mpp,(py-ih()/2)*S().mpp]};
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const tm=v=>v?(v.length===5?v+":00":v):"";
+
+function size(){const w=wrap.clientWidth,h=wrap.clientHeight,r=window.devicePixelRatio||1;cv.width=Math.max(1,Math.round(w*r));cv.height=Math.max(1,Math.round(h*r));ctx.setTransform(r,0,0,r,0,0)}
+function fitImage(){
+  const w=wrap.clientWidth,h=wrap.clientHeight,s=S();
+  if(!w||!h){needFit=true;return}needFit=false;
+  if(s.img){const k=Math.min(w/iw(),h/ih())||1;s.view={s:k,ox:(w-iw()*k)/2,oy:(h-ih()*k)/2}}else s.view={s:1,ox:w/2,oy:h/2};
+  draw();
+}
+new ResizeObserver(()=>{size();needFit?fitImage():draw()}).observe(wrap);
+
+function ok(q,dim){
+  if(q.d!==dim)return false;
+  const d=$("fd").value;if(d&&q.day!==d)return false;
+  const a=tm($("ft1").value),b=tm($("ft2").value);if(a&&q.t<a)return false;if(b&&q.t>b)return false;
+  return true;
+}
+
+function draw(){
+  const s=S();if(!s.view){fitImage();return}
+  $("nosig").style.display=s.img?"none":"block";
+  const w=wrap.clientWidth,h=wrap.clientHeight,dim=$("dim").value,P=(x,z)=>toScr(...toImg(x,z));
+  ctx.clearRect(0,0,w,h);
+  if(s.img){ctx.filter="saturate(.75) brightness(.8)";ctx.drawImage(s.img,s.view.ox,s.view.oy,iw()*s.view.s,ih()*s.view.s);ctx.filter="none"}
+  {const k=s.mpp/s.view.s,st=[50,100,250,500,1000,2500,5000,10000,25000,50000,100000].find(v=>v/k>=90)||100000,[x0,z0]=toWorld(0,0),[x1,z1]=toWorld(w,h);
+   ctx.lineWidth=1;ctx.font="10px Consolas,monospace";
+   for(let X=Math.ceil(x0/st)*st;X<=x1;X+=st){const sx=P(X,0)[0];ctx.strokeStyle=X?"#4fd8ff26":"#4fd8ff99";ctx.beginPath();ctx.moveTo(sx,0);ctx.lineTo(sx,h);ctx.stroke();ctx.fillStyle="#4fd8ffcc";ctx.fillText(X,sx+3,14)}
+   for(let Z=Math.ceil(z0/st)*st;Z<=z1;Z+=st){const sy=P(0,Z)[1];ctx.strokeStyle=Z?"#4fd8ff26":"#4fd8ff99";ctx.beginPath();ctx.moveTo(0,sy);ctx.lineTo(w,sy);ctx.stroke();ctx.fillStyle="#4fd8ffcc";ctx.fillText(Z,14,sy-3)}}
+  const[cx,cy]=P(0,0);ctx.lineWidth=3;ctx.strokeStyle="#fff";ctx.beginPath();ctx.moveTo(cx-8,cy);ctx.lineTo(cx+8,cy);ctx.moveTo(cx,cy-8);ctx.lineTo(cx,cy+8);ctx.stroke();ctx.lineWidth=1;ctx.strokeStyle="#000";ctx.stroke();
+  hits=[];
+  for(const p of players){
+    if(!p.vis)continue;
+    ctx.strokeStyle=ctx.fillStyle=p.color;ctx.lineWidth=2;ctx.beginPath();
+    let first=true,prev=null;
+    for(const q of p.pts){ // la línea se corta en cada conexión/desconexión y donde un filtro oculta puntos
+      if(!ok(q,dim)){first=true;prev=null;continue}
+      const[sx,sy]=P(q.x,q.z);
+      if(q.e==="CONECTADO"||(prev&&prev.e==="DESCONECTADO"))first=true;
+      first?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);first=false;prev=q;
+    }
+    ctx.shadowColor=p.color;ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0;
+    for(const q of p.pts){
+      if(!ok(q,dim))continue;
+      const[sx,sy]=P(q.x,q.z);ctx.beginPath();
+      if(q.e==="DESCONECTADO")ctx.rect(sx-7,sy-7,14,14);else ctx.arc(sx,sy,q.q||q.e?8:3,0,7);
+      if(q.q||q.e){ctx.lineWidth=3;ctx.strokeStyle="#fff";ctx.stroke();ctx.strokeStyle=p.color;ctx.lineWidth=2}
+      ctx.fill();hits.push({sx,sy,q,name:p.name});
+    }
+  }
+  ctx.font="12px system-ui";
+  for(const m of marks){
+    if(m.d!==dim)continue;
+    const[sx,sy]=P(m.x,m.z);ctx.fillStyle="#ffd400";ctx.strokeStyle="#000";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(sx,sy-8);ctx.lineTo(sx+7,sy);ctx.lineTo(sx,sy+8);ctx.lineTo(sx-7,sy);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.lineWidth=3;ctx.strokeStyle="#fff";ctx.strokeText(m.n,sx+10,sy+4);ctx.fillStyle="#000";ctx.fillText(m.n,sx+10,sy+4);
+  }
+}
+
+function parse(text){
+  const out=[];let day="",ref=null;
+  const AL="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-",pd=n=>String(n).padStart(2,"0"),
+  hms=s=>pd(Math.floor(s/3600))+":"+pd(Math.floor(s%3600/60))+":"+pd(s%60),sc=t=>{const[a,b,c]=t.split(":").map(Number);return a*3600+b*60+c};
+  for(let l of text.split(/\r?\n| ; /)){
+    l=l.trim();if(!l)continue;
+    const h=l.match(/^==\s*(.+?)\s*==$/);if(h){day=h[1];ref=null;continue}
+    if(l[0]==="~"){ // línea empaquetada: 4 números por punto (segundos, dx, dy, dz) desde el punto anterior
+      if(!ref)continue;let i=1;
+      const rd=()=>{let v=0,m=1;for(;;){const c=AL.indexOf(l[i++]);if(c<0)return null;v+=(c%32)*m;m*=32;if(c<32)break}return v%2?-(v+1)/2:v/2};
+      while(i<l.length){const a=rd(),b=rd(),c=rd(),e=rd();if(a===null||b===null||c===null||e===null)break;
+        ref.s+=a;ref.x+=b;ref.y+=c;ref.z+=e;out.push({day,t:hms(ref.s),t2:"",q:false,x:ref.x,y:ref.y,z:ref.z,d:ref.d,e:""})}
+      continue;
+    }
+    const c=l.match(/^(\d\d:\d\d:\d\d)\|(-?\d+),(-?\d+),(-?\d+)\|([ONE])(?:\|([QCD])(?:\|(\d\d:\d\d:\d\d))?)?$/);
+    if(c){const d={O:"Overworld",N:"Nether",E:"End"}[c[5]];
+      out.push({day,t:c[1],t2:c[7]||"",q:c[6]==="Q",x:+c[2],y:+c[3],z:+c[4],d,e:c[6]==="C"?"CONECTADO":c[6]==="D"?"DESCONECTADO":""});
+      ref={s:sc(c[1]),x:+c[2],y:+c[3],z:+c[4],d};continue}
+    const m=l.match(/^(\d\d:\d\d:\d\d)(?: a (\d\d:\d\d:\d\d))?\s*\|\s*(?:QUIETO\s*\|\s*)?(-?\d+),\s*(-?\d+),\s*(-?\d+)\s*\|\s*(\w+)(?:\s*\|\s*(CONECTADO|DESCONECTADO))?/);
+    if(m)out.push({day,t:m[1],t2:m[2]||"",q:/QUIETO/.test(l),x:+m[3],y:+m[4],z:+m[5],d:m[6],e:m[7]||""});
+  }
+  return out;
+}
+function load(name,raw){
+  const p=players.find(p=>p.name===name);
+  if(p){p.raw+="\n"+raw;p.pts=parse(p.raw)}
+  else players.push({name,color:COLORS[players.length%COLORS.length],raw,pts:parse(raw),vis:true});
+}
+function days(){
+  const set=new Set();players.forEach(p=>p.pts.forEach(q=>q.day&&set.add(q.day)));
+  const sel=$("fd"),v=sel.value;
+  sel.innerHTML='<option value="">Todos</option>'+[...set].sort((a,b)=>a.split("/").reverse().join().localeCompare(b.split("/").reverse().join())).map(d=>`<option>${d}</option>`).join("");
+  sel.value=set.has(v)?v:"";
+}
+function panel(){
+  $("pl").innerHTML=players.map((p,i)=>`<span class="pl"><input type="checkbox" data-a="v" data-i="${i}" ${p.vis?"checked":""}><input type="color" data-a="c" data-i="${i}" value="${p.color}"><input type="text" data-a="n" data-i="${i}" value="${esc(p.name)}"><small>${p.pts.length}</small><button data-a="e" data-i="${i}" title="Editar historial">✎</button><button data-a="x" data-i="${i}" title="Quitar">✕</button></span>`).join("")
+   +marks.map((m,i)=>`<span class="pl">◆ ${esc(m.n)} <small>${m.x}, ${m.z}</small><button data-a="m" data-i="${i}" title="Quitar marcador">✕</button></span>`).join("");
+}
+const all=()=>{panel();days();draw();save();$("s1").textContent=players.length;$("s2").textContent=players.reduce((a,p)=>a+p.pts.length,0)};
+const live=e=>{const t=e.target,i=+t.dataset.i,a=t.dataset.a;
+  if(a==="v")players[i].vis=t.checked;else if(a==="c")players[i].color=t.value;else if(a==="n")players[i].name=t.value;else return;draw();save()};
+$("pl").oninput=live;$("pl").onchange=live;
+$("pl").onclick=e=>{const t=e.target,i=+t.dataset.i,a=t.dataset.a;
+  if(a==="x"){players.splice(i,1);all()}
+  else if(a==="m"){marks.splice(i,1);all()}
+  else if(a==="e"){const p=players[i];editing=i;$("add").style.display="flex";$("nm").value=p.name;$("tx").value=p.raw;$("ok").textContent="Guardar cambios";msg("Editando a "+p.name+". Modificá el texto y guardá.")}};
+
+// acepta texto pegado o un registro de servidor completo: si hay líneas "HIST|", usa solo esas
+const clean=r=>{const L=r.split(/\r?\n/),H=L.filter(l=>l.includes("HIST|"));return(H.length?H.map(l=>l.slice(l.indexOf("HIST|")+5)):L).join("\n")};
+$("lg").onchange=async e=>{const f=e.target.files[0];if(!f)return;msg("Leyendo registro...");$("tx").value=await f.text();e.target.value="";$("ok").click()};
+$("ok").onclick=()=>{
+  const t=clean($("tx").value),nm=$("nm").value.trim(),g=t.split(/^##\s*(.+)$/m);let n=0;
+  if(g.length>1){for(let i=1;i<g.length;i+=2){const raw=g[i+1].trim(),c=parse(raw).length;if(c){load(g[i].trim(),raw);n+=c}}}
+  else if(editing>=0){const p=players[editing];p.name=nm||p.name;p.raw=t;p.pts=parse(t);n=p.pts.length}
+  else{n=parse(t).length;if(n)load(nm||"Jugador "+(players.length+1),t)}
+  if(!n){msg("No encontré puntos en el texto pegado.");return}
+  editing=-1;$("ok").textContent="Dibujar";$("tx").value="";all();
+  msg(n+" puntos cargados. Si el nombre ya existía, se anexaron a ese jugador.");
+};
+$("tog").onclick=()=>{const a=$("add");a.style.display=a.style.display==="flex"?"none":"flex"};
+$("clr").onclick=()=>{players=[];marks=[];all()};
+["fd","ft1","ft2"].forEach(id=>$(id).oninput=draw);
+$("rf").onclick=()=>{["fd","ft1","ft2"].forEach(id=>$(id).value="");draw()};
+
+// ---- imagen y dimensión ----
+function setImage(i,b){S().img=i;S().blob=b;fitImage();save();msg("Imagen de "+$("dim").value+" cargada ("+iw()+"×"+ih()+" px). El centro es el 0,0.")}
+$("img").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;msg("Cargando imagen...");
+  try{if(window.createImageBitmap){setImage(await createImageBitmap(f),f);return}}catch(err){console.warn(err)}
+  const rd=new FileReader();rd.onerror=()=>msg("No pude abrir esa imagen.");
+  rd.onload=()=>{const i=new Image();i.onload=()=>setImage(i,f);i.onerror=()=>msg("No pude abrir esa imagen.");i.src=rd.result};
+  rd.readAsDataURL(f);
+};
+$("dim").onchange=()=>{$("mpp").value=S().mpp;$("img").value="";S().view?draw():fitImage()};
+$("mpp").oninput=()=>{const v=parseFloat($("mpp").value);if(v>0)S().mpp=v;draw();save()};
+$("ctr").onclick=fitImage;
+$("cal").onclick=()=>{if(!S().img){msg("Primero cargá la imagen de esta dimensión.");return}mode="cal";msg("Tocá un punto del mapa con coordenadas X,Z conocidas (lejos del centro).")};
+
+// ---- sesión y PNG ----
+function dl(b,n){const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;a.click()}
+const b64=b=>new Promise(r=>{if(!b)return r(null);const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+const fromUrl=u=>{const[h,d]=u.split(","),bin=atob(d),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:h.slice(5,h.indexOf(";"))})};
+$("sv").onclick=async()=>{
+  msg("Preparando sesión...");const imgs={};for(const k in D)imgs[k]=await b64(D[k].blob);
+  const o=snap();delete o.blobs;o.imgs=imgs;o.v=2;
+  dl(new Blob([JSON.stringify(o)],{type:"application/json"}),"sesion_historial.json");msg("Sesión guardada con las imágenes.");
+};
+$("lb").onclick=()=>$("ld").click();
+$("ld").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());
+    for(const k in j.mpp)if(D[k])D[k].mpp=j.mpp[k];
+    players=j.players.map(p=>({...p,pts:parse(p.raw)}));marks=j.marks||[];
+    for(const k in j.imgs||{})if(j.imgs[k]&&D[k]){const b=fromUrl(j.imgs[k]);D[k].blob=b;D[k].img=await createImageBitmap(b);D[k].view=null}
+    $("mpp").value=S().mpp;fitImage();all();msg("Sesión cargada.");
+  }catch(err){msg("No pude leer ese archivo de sesión.")}
+  e.target.value="";
+};
+$("png").onclick=()=>{draw();cv.toBlob(b=>b?dl(b,"mapa_"+$("dim").value+".png"):msg("No pude exportar la imagen."))};
+
+// ---- arrastrar, zoom, hover, calibrar, marcar ----
+cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);const v=S().view;drag={x:e.offsetX,y:e.offsetY,ox:v.ox,oy:v.oy};moved=false;cv.style.cursor="grabbing"});
+cv.addEventListener("pointerup",e=>{const d=drag;drag=null;cv.style.cursor="grab";if(d&&!moved&&mode)click(e.offsetX,e.offsetY)});
+cv.addEventListener("pointercancel",()=>{drag=null;cv.style.cursor="grab"});
+cv.addEventListener("pointermove",e=>{
+  const v=S().view;if(!v)return;
+  const[x,z]=toWorld(e.offsetX,e.offsetY);$("xy").textContent="X "+Math.round(x)+"  Z "+Math.round(z);
+  if(drag){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;if(moved){v.ox=drag.ox+dx;v.oy=drag.oy+dy;draw()}return}
+  let best=null,bd=100;
+  for(const h of hits){const d=(h.sx-e.offsetX)**2+(h.sy-e.offsetY)**2;if(d<bd){bd=d;best=h}}
+  if(best){const q=best.q;
+    tip.textContent="SUJETO  "+best.name+"\n"+(q.e?q.e+"\n":"")+(q.day?q.day+" ":"")+q.t+(q.t2?" a "+q.t2+" (quieto)":"")+"\n"+q.x+", "+q.y+", "+q.z;
+    tip.style.display="block";tip.style.left=(e.offsetX+12)+"px";tip.style.top=(e.offsetY+12)+"px";
+  }else tip.style.display="none";
+});
+cv.addEventListener("pointerleave",()=>tip.style.display="none");
+cv.addEventListener("wheel",e=>{e.preventDefault();const v=S().view,k=e.deltaY<0?1.15:1/1.15;v.ox=e.offsetX-(e.offsetX-v.ox)*k;v.oy=e.offsetY-(e.offsetY-v.oy)*k;v.s*=k;draw()},{passive:false});
+
+function click(sx,sy){
+  const m=mode;mode="";
+  if(m==="mk"){
+    const[x,z]=toWorld(sx,sy),n=prompt("Nombre del marcador");
+    if(n){marks.push({n,x:Math.round(x),z:Math.round(z),d:$("dim").value});all();msg("Marcador agregado.")}else msg("");
+    return;
+  }
+  const[px,py]=toPix(sx,sy),dx=px-iw()/2,dy=py-ih()/2,dist=Math.hypot(dx,dy);
+  if(dist<5){msg("Ese punto está muy cerca del centro. Elegí uno más lejos.");return}
+  const r=prompt("Coordenadas X,Z de ese punto (ejemplo: 1500,-300)");
+  if(!r){msg("Calibración cancelada.");return}
+  const[x,z]=r.split(/[,\s]+/).map(Number);
+  if(isNaN(x)||isNaN(z)){alert("Formato: X,Z");return}
+  if(dx*x<0||dy*z<0){alert("Los signos no coinciden con la posición del punto. X positivo va a la derecha y Z positivo hacia abajo (sur).");msg("Calibración cancelada.");return}
+  S().mpp=+(Math.hypot(x,z)/dist).toPrecision(5);$("mpp").value=S().mpp;msg("Escala calibrada: "+S().mpp+" bloques por píxel.");draw();save();
+}
+size();fitImage();
+setInterval(()=>$("clk").textContent=new Date().toLocaleTimeString("es-AR",{timeZone:"America/Argentina/Buenos_Aires",hour12:false})+" ART",1000);
+// mapas que vienen con el sitio: mapa_overworld.png, mapa_nether.png, mapa_end.png (o .jpg) junto a index.html
+function defImg(k,ex=[".png",".jpg"]){return new Promise(res=>{
+  if(!ex.length)return res();
+  const i=new Image();
+  i.onload=()=>{if(!D[k].img){D[k].img=i;D[k].view=null;if($("dim").value===k)fitImage()}res()};
+  i.onerror=()=>res(defImg(k,ex.slice(1)));
+  i.src="mapa_"+k.toLowerCase()+ex[0];
+})}
+get().then(restore).catch(()=>{}).then(()=>Object.keys(D).forEach(k=>{if(!D[k].img)defImg(k)}));
+</script></body></html>
